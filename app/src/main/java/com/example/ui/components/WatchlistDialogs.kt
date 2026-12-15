@@ -1,13 +1,18 @@
 package com.example.ui.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -49,14 +54,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.data.local.BuyRecordEntity
 import com.example.data.local.WatchlistRuleEntity
 import com.example.domain.model.AlertCondition
@@ -325,22 +329,7 @@ fun AddEditRuleDialog(
         plannedAmount > 0.0 &&
         isConditionValid
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .safeDrawingPadding()
-                .padding(horizontal = 16.dp, vertical = 24.dp),
-            shape = RoundedCornerShape(22.dp),
-            color = SurfaceElevated,
-            border = BorderStroke(1.dp, HairlineBorder),
-        ) {
+    ModalOverlayContainer(onDismiss = onDismiss) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
@@ -1171,7 +1160,6 @@ fun AddEditRuleDialog(
                     }
                 }
             }
-        }
     }
 }
 
@@ -1341,22 +1329,7 @@ fun BuyRecordDialog(
         unitPrice > 0.0 &&
         shares > 0.0
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .safeDrawingPadding()
-                .padding(horizontal = 16.dp, vertical = 24.dp),
-            shape = RoundedCornerShape(22.dp),
-            color = SurfaceElevated,
-            border = BorderStroke(1.dp, HairlineBorder),
-        ) {
+    ModalOverlayContainer(onDismiss = onDismiss) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
@@ -1750,6 +1723,43 @@ fun BuyRecordDialog(
                     }
                 }
             }
+    }
+}
+
+@Composable
+private fun ModalOverlayContainer(
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    BackHandler(onBack = onDismiss)
+    val backdropInteraction = remember { MutableInteractionSource() }
+    val cardInteraction = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.65f))
+            .clickable(
+                interactionSource = backdropInteraction,
+                indication = null,
+                onClick = onDismiss,
+            )
+            .safeDrawingPadding()
+            .padding(horizontal = 16.dp, vertical = 24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = cardInteraction,
+                    indication = null,
+                    onClick = {},
+                ),
+            shape = RoundedCornerShape(22.dp),
+            color = SurfaceElevated,
+            border = BorderStroke(1.dp, HairlineBorder),
+        ) {
+            content()
         }
     }
 }
